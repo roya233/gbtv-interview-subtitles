@@ -7,6 +7,8 @@
 
 **[下载 ZIP](https://github.com/roya233/gbtv-interview-subtitles/archive/refs/heads/main.zip)** ・ [启动模板](references/prompts.md) ・ [完整工作流](references/workflow.md) ・ [断句与分色](references/segmentation.md) ・ [声优与角色指代](references/context.md)
 
+**[安装环境、下载模型与命令示例](references/tools.md)** ・ [工具清单](#工具清单) ・ [脚本](scripts)
+
 ## 怎样使用
 
 在字幕项目根目录运行以下命令，或把 ZIP 解压后的文件夹改名为 `gbtv-interview-subtitles`，放入项目的 `.agents/skills/` 目录。确保 [SKILL.md](SKILL.md) 位于该文件夹的第一层。
@@ -25,7 +27,28 @@ git clone https://github.com/roya233/gbtv-interview-subtitles.git .agents/skills
 | 原片和人工改过的 ASS | 说明哪些内容已经确认。例如只修句尾出点，保留正文、分色、拆合和注释。 |
 | 一句日文或字幕片段 | 结合前后文判断语气和指代，给出候选译法。只有文字时，保留听辨和时轴疑点。 |
 
-仓库提供工作流和提示词。原片、字体、术语库、转录模型和媒体工具需另备。能否直接听音、查看连续画面、做词级定位或渲染 ASS，取决于执行环境。缺少相应能力时，交付说明应列出未检查的项目。
+## 从素材到初稿
+
+- **已有 ChickenRice 输出**。用 `pairs` 核对并配对日文 LRC 与中文 SRT，检查中文译文和人物归属后用 `draft` 导出字幕。
+- **只有视频**。用 `prepare` 提取音频，`asr` 生成日文转录、词级时间与语音活动区间。再让 AI 助手结合上下文初译，或自行填写译文。脚本不会自动把日文翻成中文。
+- **已有人工 ASS**。可以用 `clip` 直接截取试听或带字幕预览，用 `asr` 复查一段。请保留原稿，`draft --template` 只借用样式和画布设置。
+
+下载后先看[工具安装与实操](references/tools.md)。原片、字体、术语表、模型权重和 ChickenRice 整合包需另备。按需运行各个步骤，未能听辨、定位或渲染的部分应在交付时说明。
+
+## 工具清单
+
+| 工具或模型 | 在本流程中的用途 |
+| --- | --- |
+| [Faster-Whisper-TransWithAI-ChickenRice](https://github.com/TransWithAI/Faster-Whisper-TransWithAI-ChickenRice) | 可选的外部整合工具。生成日文转录和中文初译，`pairs` 导入同源的日文 LRC 与中文 SRT。 |
+| [faster-whisper](https://github.com/SYSTRAN/faster-whisper) | `asr` 独立转录日文、定位词级时间、复查疑点片段。 |
+| [yt-dlp](https://github.com/yt-dlp/yt-dlp) | 按需获取有权下载的 B 站视频，已有本地原片可跳过。 |
+| [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | `speakers` 进行说话人分段、聚类和音色特征提取。 |
+| [3D-Speaker](https://github.com/modelscope/3D-Speaker) | 提供 CAMPPlus 模型，比较本期参考音频和待核回合。 |
+| [RapidOCR](https://github.com/RapidAI/RapidOCR) | `ocr` 识别画面日文、姓名条和题卡。 |
+| [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) | 提供 PP-OCRv4 检测与日文识别模型，通过 RapidOCR 加载 ONNX 版本。 |
+| [Silero VAD](https://github.com/snakers4/silero-vad) | 通过 faster-whisper 提取语音活动区间，辅助发现提前出字和句尾截断。 |
+| [FFmpeg](https://github.com/FFmpeg/FFmpeg)／[libass](https://github.com/libass/libass) | `prepare`、`ocr` 和 `clip` 提取音轨、抽帧、截取试听片段及渲染 ASS 预览。 |
+| [pysubs2](https://github.com/tkarabela/pysubs2) | 新增的字幕读写工具。`draft` 导出带日文注释的 ASS 和纯文本 SRT。 |
 
 ## 拿到初稿后怎么校对
 
