@@ -1,0 +1,4 @@
+interface:
+  display_name: "GBTV 声优访谈字幕"
+  short_description: "日语声优访谈初翻、初校与初始时轴，仍需人工校对和微调时轴"
+  default_prompt: "请用 $gbtv-interview-subtitles 为本期声优访谈生成中文 ASS 待复核稿，列出需要人工校对和微调时轴的位置。"
