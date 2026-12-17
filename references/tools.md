@@ -113,7 +113,7 @@ python scripts/gbtv.py speakers work/audio/audio.wav --anchors work/anchors.json
 
 ## 4. 翻译、校时和导出
 
-保留 2A 或 2B 的原始结果，把选定的 `cues.json` 复制为 `work/edit.json`。使用 `python scripts/gbtv.py terms work/edit.json -o work/terms` 提取本期词典。用法见[术语与回听工具](review.md)。如果使用 AI 助手，可以直接给它这个任务。
+保留 2A 或 2B 的原始结果，把选定的 `cues.json` 复制为 `work/edit.json`。使用 `python scripts/gbtv.py terms work/edit.json --glossary merged -o work/terms` 提取本期词典。用法见[术语与回听工具](review.md)。如果使用 AI 助手，可以直接给它这个任务。
 
 > 使用 gbtv-interview-subtitles。结合本期术语、姓名条、前后回合和说话人候选，逐条检查 work/edit.json。将日文初译为自然中文，已有中文时做初校，写入 zh。保留原始 id、ja、时间和 words。只在说话人有充分依据时填写 speaker。把不确定的音、指代、笑点和时轴另列待核，保留输入副本。
 
@@ -150,6 +150,6 @@ python scripts/gbtv.py clip "访谈.mp4" --start 72 --end 86 --ass work/first/dr
 
 ## 验证范围
 
-运行 `python -m unittest discover -s tests -v` 可检查配对、导出、时间边界、术语、句内分色和旧稿保护。测试使用合成字幕与随附词库，无需下载模型。
+运行 `python -m unittest discover -s tests -v` 可检查配对、导出、时间边界、术语、句内分色和旧稿保护。另运行 `python -m unittest discover -s glossary/world -v` 可检查专题词条、人物对照、别名与单期例外。测试使用合成字幕与随附词库，无需下载模型。
 
 Windows、Python 3.13 和 CPU 环境下，第 394 回已有的 295 条日中机器稿用于测试配对和导出。原片前 100 秒用于测试转录、VAD、抽帧识别、说话人分段、候选比对及带字幕预览。另测了局部识别和模型下载。第 226、227、393、394 回的本地 ASS 用于检查解析和待核报告。第 394 回还用于比对人工改动、核对术语提取结果及测试回听页。上述测试只验证工具功能，未覆盖 ChickenRice 自身、GPU 或整期人工听校。仓库不含节目素材及声优参考音频。

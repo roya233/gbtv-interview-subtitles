@@ -136,6 +136,22 @@ class Release(unittest.TestCase):
         for row in load(root/"seed.json"):
             self.assertEqual(all_terms[row["japanese"]], row["chinese"])
 
+    def test_world_and_merged_glossaries(self):
+        source = self.write("show.lrc", "[00:02.40]小野友樹、六竜、シェロカルテ、グラフェス、アーカルムの転生")
+        base = self.cli("terms", source, out="base")
+        world = self.cli("terms", source, "--glossary", "world", out="world")
+        both = self.cli("terms", source, "--glossary", "merged", "--episode", "394", out="both")
+        self.assertNotIn("六竜", load(base/"terms.json"))
+        self.assertFalse((base/"term_review.json").exists())
+        self.assertEqual(load(world/"terms.json"), {"六竜":"六龙", "シェロカルテ":"榭洛科特"})
+        self.assertEqual(load(both/"terms.json"),
+                         {"小野友樹":"小野友树", "六竜":"六龙", "シェロカルテ":"谢落科特"})
+        report = load(both/"term_review.json")
+        self.assertEqual(report["counts"], load(both/"counts.json"))
+        self.assertEqual(report["hints"], load(both/"terms.json"))
+        self.assertEqual(report["matches"][-1]["start"], "00:02.40")
+        self.assertEqual([x["kind"] for x in report["matches"][-2:]], ["语境待核","别名待核"])
+
     def test_review_only_suggestions(self):
         args = ["suggest", EX/"asr.json", EX/"rules.json", "--episode"]
         self.cli(*args, "other", out="other", ok=False)

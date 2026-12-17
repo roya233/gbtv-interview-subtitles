@@ -11,10 +11,15 @@
 
 ## 术语库与字幕模板
 
-下载 ZIP 并解压，双击 [术语检索.html](glossary/成品/术语检索.html) 即可离线查询。也可直接[下载单页文件](https://raw.githubusercontent.com/roya233/gbtv-interview-subtitles/main/glossary/成品/术语检索.html)并保存为 HTML 后打开。网页能从日文稿提取本期词典，支持反查译名、异译、所属角色及来源。
+解压 ZIP 后，打开 [世界观与专名检索.html](glossary/world/成品/世界观与专名检索.html) 查「十贤者」「阿卡姆」「六龙」等专名，或打开 [术语检索.html](glossary/成品/术语检索.html) 查角色、剧情章节和技能。两个页面都能离线打开，从日文稿提取本期提示。
+
+也可以单独保存[世界观与专名检索页](https://raw.githubusercontent.com/roya233/gbtv-interview-subtitles/main/glossary/world/成品/世界观与专名检索.html)或[综合术语检索页](https://raw.githubusercontent.com/roya233/gbtv-interview-subtitles/main/glossary/成品/术语检索.html)，用浏览器打开下载的 HTML 文件。
 
 | 资源 | 用法 |
 | --- | --- |
+| [GBF 世界观与游戏专名](glossary/world/README.md) · [完整 JSON](glossary/world/成品/gbf_world.json) | 734 个日文词形，其中 395 条用于初译提示，339 条需按语境核对。与原库有重合，新增 345 个日文词形。 |
+| [人物对照](glossary/world/成品/专题对照.tsv) · [专名与异译](glossary/world/成品/专名与异译.tsv) | 反查十贤者与召唤石、十天众与天星器、十二神将与生肖、六龙与属性，共 38 组。 |
+| [合并提示词典](glossary/world/成品/gbtv_merged.json) · [仅新增提示](glossary/world/成品/new_hints.json) | 保留 756 条通用译名，新增 220 条，共 976 条。提词时单列有歧义的简称和异译，结合本期原片复核。 |
 | [BLHXFY 扩展术语库](glossary/README.md) | 6,318 条日中记录，覆盖 6,091 个日文词形，另有 2,530 条中文技能索引。 |
 | [通用提示词典](glossary/成品/gbf_terms_expanded.json) · [单期例外](glossary/成品/episode_overrides.json) | 756 条通用提示，保留原 105 条译法。新增候选尚未逐条人工核对。指定期号后才采用对应例外。 |
 | [GBTV 空白 ASS](assets/gbtv.ass) · [配对示例](examples/joins.json) | 1920 × 1080，思源黑体 CN，12 种样式。两人快速接话可在同一行切换描边色。 |
@@ -54,10 +59,12 @@ git clone https://github.com/roya233/gbtv-interview-subtitles.git .agents/skills
 
 ```sh
 python -m pip install "pysubs2>=1.8,<2"
-python scripts/gbtv.py terms examples/cues.json -o work/terms
+python scripts/gbtv.py terms examples/cues.json --glossary merged -o work/terms
 python scripts/gbtv.py draft examples/cues.json --template assets/gbtv.ass --join examples/joins.json -o work/demo
 python scripts/gbtv.py audit work/demo/draft.ass --srt work/demo/draft.srt --review work/demo/review.json -o work/check
 ```
+
+查看 `work/terms/terms.json` 获取本期初译提示，在 `work/terms/term_review.json` 核对原句和别名。合并提词用 `--glossary merged`，只查专题用 `--glossary world`，省略该参数沿用原通用词库。
 
 打开 `work/demo/draft.ass` 查看同条分色，打开 `work/check/index.html` 查看问题和记录区。实际校对时可在页面选择本地原片。每次运行请指定新输出目录。
 

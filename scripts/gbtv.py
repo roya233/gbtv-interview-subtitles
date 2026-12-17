@@ -13,11 +13,19 @@ def draft(a):
 
 def terms(a):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from glossary.extract import matches, read_source
-    hints, counts = matches(read_source(a.source), a.episode)
+    if a.glossary == "base":
+        from glossary.extract import matches, read_source
+        hints, counts = matches(read_source(a.source), a.episode)
+    else:
+        from glossary.world.extract import compile_index, extract, lines
+        index = compile_index(merged=a.glossary == "merged")
+        report = extract(lines(a.source), a.episode or "", index)
+        hints, counts = report["hints"], report["counts"]
+        evidence.dump(a.out / "term_review.json", report)
+        print("请在 term_review.json 中核对别名、异译与原句。")
     evidence.dump(a.out / "terms.json", hints)
     evidence.dump(a.out / "counts.json", counts)
-    print(f"命中 {len(hints)} 个词形。请按本期语境核对，未改动原稿。")
+    print(f"命中 {len(counts)} 个词形，导出 {len(hints)} 条初译提示。未改动原稿。")
 
 
 def main():
@@ -41,6 +49,8 @@ def main():
     p.add_argument("--ass", type=Path)
     command("pairs", evidence.pairs, "配对 ChickenRice 日文 LRC 和中文 SRT", "lrc", "srt")
     p = command("terms", terms, "从日文 TXT、LRC、SRT 或 cues.json 提取本期术语提示", "source")
+    p.add_argument("--glossary", choices=("base", "world", "merged"), default="base",
+                   help="base 通用词库（默认），world 世界观与专名，merged 合并提词")
     p.add_argument("--episode", help="仅在指定本期期号时采用该期例外")
     p = command("suggest", suggestions, "按本期时间窗列出误听和画面边界候选，不改字幕", "cues", "rules")
     p.add_argument("--episode", required=True)

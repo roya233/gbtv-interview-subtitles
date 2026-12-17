@@ -1,0 +1,42 @@
+{
+  "title": "GBF 世界观与游戏专名",
+  "source": "https://github.com/BLHXFY-Group/BLHXFY",
+  "commit": "58261799552db40ad5e299214bd9b73166daee89",
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+  "stats": {
+    "scene_files": 10377,
+    "paired_lines": 341927,
+    "headwords": 734,
+    "hint_count": 395,
+    "contextual": 339,
+    "original_hints": 756,
+    "new_hints": 220,
+    "merged_hints": 976,
+    "new_to_hints": 542,
+    "with_alternates": 79,
+    "with_local_refs": 535,
+    "new_headwords": 345,
+    "shared_context": 17
+  },
+  "categories": {
+    "组织与称号": 74,
+    "阿卡姆与沙盒": 44,
+    "世界观与历史": 64,
+    "王国与地理": 106,
+    "活动与剧情": 56,
+    "武器与召唤": 83,
+    "培养与素材": 67,
+    "战斗与任务": 103,
+    "抽卡与版本": 26,
+    "节目与口语": 26,
+    "关联角色": 85
+  },
+  "basis": {
+    "沿用旧提示": 192,
+    "剧情同句": 137,
+    "资料辅助": 36,
+    "汉化对照": 168,
+    "编辑建议": 170,
+    "界面同句": 31
+  }
+}
