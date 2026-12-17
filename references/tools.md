@@ -8,7 +8,7 @@
 | --- | --- |
 | 手头有日文 LRC 和中文 SRT | 1 → 2A → 4 → 5。只配对和导出时仅需安装 pysubs2。 |
 | 只有原片 | 1 → 2B → 3 → 4 → 5。先用短样段确认听译和时轴。 |
-| 已有人工校对稿 | 1 → 5。需要更多依据时另做 2B、3。切勿用自动生成的新稿覆盖人工稿。 |
+| 已有人工校对稿 | 1 → [保护人工稿与检查差异](review.md) → 5。需要更多依据时另做 2B、3。 |
 
 ## 1. 安装与准备
 
@@ -20,6 +20,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 python -m pip check
 python scripts/gbtv.py --help
+python scripts/gbtv.py doctor --models models -o work/environment
 ```
 
 如果 PowerShell 无法激活环境，直接把后续命令里的 `python` 换成 `.\.venv\Scripts\python.exe`。macOS 或 Linux 可用 `python3 -m venv .venv` 后执行 `source .venv/bin/activate`。各平台的模型、字体和二进制依赖可用性不同。
@@ -112,11 +113,11 @@ python scripts/gbtv.py speakers work/audio/audio.wav --anchors work/anchors.json
 
 ## 4. 翻译、校时和导出
 
-保留 2A 或 2B 的原始结果，把选定的 `cues.json` 复制为 `work/edit.json`。如果使用 AI 助手，可以直接给它这个任务。
+保留 2A 或 2B 的原始结果，把选定的 `cues.json` 复制为 `work/edit.json`。使用 `python scripts/gbtv.py terms work/edit.json -o work/terms` 提取本期词典。用法见[术语与回听工具](review.md)。如果使用 AI 助手，可以直接给它这个任务。
 
 > 使用 gbtv-interview-subtitles。结合本期术语、姓名条、前后回合和说话人候选，逐条检查 work/edit.json。将日文初译为自然中文，已有中文时做初校，写入 zh。保留原始 id、ja、时间和 words。只在说话人有充分依据时填写 speaker。把不确定的音、指代、笑点和时轴另列待核，保留输入副本。
 
-每条记录的基本结构如下。正文为纯文本，按入点排序，编号唯一。拆合前另存来源映射。一个条目只分配一种人物样式，同条多人分色请在 ASS 编辑器里按[断句规则](segmentation.md)处理。
+每条记录的基本结构如下。正文为纯文本，按入点排序，编号唯一。拆合前另存来源映射。一个发言回合只分配一种人物样式。按[断句规则](segmentation.md)确认要配对的回合后，可指定 [`--join` 和空白模板](review.md) 生成同条分色。
 
 ```json
 [{"id":"U0001","start":2.4,"end":4.8,"ja":"こんにちは。","zh":"大家好。","speaker":"主持甲"}]
@@ -143,8 +144,12 @@ python scripts/gbtv.py clip "访谈.mp4" --start 72 --end 86 --ass work/first/dr
 
 得到原速 `listen.wav` 或带字幕的 `preview.mp4`。起止位置按原片时间填写，包含前后回合。检查首音、换人、句尾、遮挡和字体。若字幕偏移，先确认视频版本、音轨和剪辑起点。遇到方框字请安装合适字体或换模板。
 
+## 6. 人工稿与校对交付
+
+按[校对工具说明](review.md)执行 `guard` 和 `audit`。打开生成的 `index.html` 对照原片，导出本轮记录。人工编辑过 ASS 后，重新检查实际文件，避免混用带有旧版校验值的清单。
+
 ## 验证范围
 
-运行 `python -m unittest discover -s tests -v` 可检查配对、导出、时间边界和旧稿保护。测试使用合成数据，无需下载模型。
+运行 `python -m unittest discover -s tests -v` 可检查配对、导出、时间边界、术语、句内分色和旧稿保护。测试使用合成字幕与随附词库，无需下载模型。
 
-本版在 Windows、Python 3.13、CPU 环境中用第 394 回已有的 295 条日中机器稿测试配对和导出。原片前 100 秒用于转录、VAD、抽帧识别、说话人分段及候选比对，并截取带字幕的预览。另测了局部识别和模型下载。此次没有重新运行 ChickenRice、下载整期视频、验证 GPU 或完成全片人工听校。仓库不含节目素材及声优参考音频。
+Windows、Python 3.13 和 CPU 环境下，第 394 回已有的 295 条日中机器稿用于测试配对和导出。原片前 100 秒用于测试转录、VAD、抽帧识别、说话人分段、候选比对及带字幕预览。另测了局部识别和模型下载。第 226、227、393、394 回的本地 ASS 用于检查解析和待核报告。第 394 回还用于比对人工改动、核对术语提取结果及测试回听页。上述测试只验证工具功能，未覆盖 ChickenRice 自身、GPU 或整期人工听校。仓库不含节目素材及声优参考音频。

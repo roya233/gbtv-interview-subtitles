@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' blob: file:">
+<title>GBTV · 字幕回听</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:32px 4vw;max-width:1320px;background:#f4f6f9;color:#17293c;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+header,.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:20px}
+h1{font-size:28px;margin:0 0 4px;letter-spacing:.02em}small,.muted{font-size:13px;color:#54697b}
+b{color:#12695f}button,input,select,textarea,.file{font:inherit;color:inherit;background:white;border:1px solid #cad5df;border-radius:8px;padding:7px 12px;max-width:100%}
+button,.file,select{cursor:pointer}button:hover,.file:hover{border-color:#158478}button:disabled{opacity:.5;cursor:default}
+button.primary{color:white;background:#11695e;border-color:#11695e}
+main{display:grid;grid-template-columns:minmax(250px,37%) minmax(0,1fr);gap:20px;align-items:start}
+section{min-width:0;background:#fff;border:1px solid #dde4ec;border-radius:14px;padding:20px}
+#filter{flex:1;min-width:120px}#list{overflow:auto;max-height:65vh;margin:16px -8px 0;scrollbar-width:thin}
+#list button{width:100%;display:block;text-align:left;border-color:transparent;margin-bottom:3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#list button:hover{background:#f3f6f9}#list .current{background:#e8f6f3;border-color:#59a497}
+#list small{display:block;color:#176c61;font-variant-numeric:tabular-nums}#meta{font-variant-numeric:tabular-nums;font-weight:600}
+#text{font-size:22px;font-weight:600;margin:16px 0 6px;white-space:pre-wrap}
+#text,#ja,#flags,#meta,#errors,#message{overflow-wrap:anywhere}
+#flags{padding:12px 14px;color:#895019;background:#fff6e7;border-radius:8px;margin:16px 0;white-space:pre-line}
+#errors{white-space:pre-line;color:#a02c36}#media{display:block;width:100%;max-height:35vh;background:#101c2d;border-radius:9px;margin:14px 0}
+#media[hidden],[hidden]{display:none!important}textarea{width:100%;resize:vertical;margin:8px 0}
+.line{margin-top:18px;padding-top:16px;border-top:1px solid #e7edf2}
+@media(max-width:760px){body{padding:16px 12px}main{grid-template-columns:1fr;gap:12px}section{padding:14px}#list{max-height:160px}h1{font-size:24px}#text{font-size:19px}}
+</style>
+<header>
+<div><h1>GBTV <b>字幕回听</b></h1><div class="muted" id="stats"></div></div>
+<div class="bar"><button id="open">选择本地原片</button><input type="file" accept="audio/*,video/*" hidden id="source">
+<button id="load">导入记录</button><input type="file" accept=".json" hidden id="import">
+<button class="primary" id="save">导出记录</button></div>
+</header>
+<p id="errors" role="alert"></p>
+<main>
+<section>
+<div class="bar"><input id="filter" type="search" placeholder="搜索台词、样式或问题" aria-label="搜索">
+<select id="scope" aria-label="处理进度"><option value="">全部</option><option>待核</option><option>已核</option><option>需修改</option></select></div>
+<div id="list"></div>
+</section>
+<section>
+<div id="empty">暂无匹配项。仍需抽查影片中的快速接话和句尾。</div>
+<div id="detail" hidden>
+<div class="bar"><button id="prev">上一条</button><button id="next">下一条</button><span id="pos" class="muted"></span></div>
+<div class="line" id="meta"></div><div id="text"></div><div id="ja" lang="ja" class="muted"></div>
+<div class="muted" id="overlap" style="white-space:pre-line"></div>
+<div id="flags"></div>
+<video controls playsinline id="media" hidden></video>
+<div class="bar">
+<button class="primary" id="play">回听前后文</button><button id="solo">只听本句</button>
+<select id="rate" aria-label="播放速度"><option value="1">原速</option><option value=".85">0.85 ×</option><option value=".7">0.7 ×</option></select>
+</div>
+<p class="muted" id="message" role="status"></p>
+<div class="bar line"><label for="status">本条结论</label><select id="status"><option>待核</option><option>已核</option><option>需修改</option></select></div>
+<textarea rows="3" id="note" aria-label="校对备注" placeholder="记录建议译文、发言人、需要微调的时间点…"></textarea>
+<div class="muted">离开前请导出记录。记录只保存在本次页面中，载入同一份报告后可继续校对。页面不会改动字幕。</div>
+</div>
+</section>
+</main>
+<p class="muted" id="footer"></p>
+<script type="application/json" id="report">/*REPORT*/</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), put=(id,text)=>$(id).textContent=text;
+const report=JSON.parse($("report").textContent), all=report.issues, player=$("media");
+const notes=new Map(), statusOf=r=>notes.get(r.line)?.status||"待核";
+let rows=[], current, source="", stop=Infinity, dirty=false;
+function time(t){
+  const cs=Math.round(t*100), two=n=>String(n).padStart(2,"0");
+  return two(Math.floor(cs/6000))+":"+two(Math.floor(cs/100)%60)+"."+two(cs%100)
+}
+put("errors",report.errors.join("\n"));
+put("footer","文件校验值 "+report.ass_sha256.slice(0,16)+" · 本页离线运行，仅用于初校。请对照原片复核，并微调时轴。");
+function update(){
+  const list=$("list"), q=$("filter").value.trim().toLowerCase(), scope=$("scope").value;
+  const n=all.filter(x=>statusOf(x)!=="待核").length;
+  put("stats",report.dialogue+" 条对白 · "+report.notes+" 条画面注释 · 复核进度 "+n+" / "+all.length);
+  rows=all.filter(r=>(!scope||scope===statusOf(r))&&[r.style,...(r.resets||[]),r.id,r.text,r.ja,
+    ...(r.overlap||[]).map(x=>x.ja),...r.flags].join(" ").toLowerCase().includes(q));
+  list.replaceChildren();
+  for(const r of rows){
+    const b=document.createElement("button"), label=document.createElement("small");
+    label.textContent=time(r.start)+"　"+r.style+"　"+statusOf(r);
+    b.append(label,r.text||"（无正文）");b.onclick=()=>show(r);list.append(b)
+  }
+  show(rows.includes(current)?current:rows[0])
+}
+function show(r){
+  player.pause();stop=Infinity;player.onloadedmetadata=null;current=r;
+  $("detail").hidden=!r;$("empty").hidden=!!r;
+  if(!r)return;
+  const i=rows.indexOf(r), list=$("list");
+  for(const b of list.children)b.classList.remove("current");
+  const b=list.children[i];b.classList.add("current");
+  if(b.offsetTop-list.offsetTop<list.scrollTop||b.offsetTop-list.offsetTop+b.offsetHeight>list.scrollTop+list.clientHeight)
+    list.scrollTop=b.offsetTop-list.offsetTop-list.clientHeight/3;
+  $("prev").disabled=i===0;$("next").disabled=i===rows.length-1;
+  put("pos",(i+1)+" / "+rows.length+"　·　第 "+r.line+" 行");
+  put("meta",time(r.start)+" – "+time(r.end)+"　"+[r.style,...(r.resets||[])].join(" → "));
+  put("text",r.text);put("ja",r.ja||"");put("flags",r.flags.join("\n"));
+  put("overlap",(r.overlap||[]).map(x=>"相交转录　"+time(x.start)+" – "+time(x.end)+"　"+x.ja).join("\n"));
+  $("status").value=statusOf(r);$("note").value=notes.get(r.line)?.note||"";
+  $("play").disabled=$("solo").disabled=r.end<=r.start;
+  player.hidden=true;
+  put("message",source?"已选原片，请核对视频版本与时间基准。":r.audio?"使用同目录的原速试听片段。":"选择同版原片或音轨后即可播放。")
+}
+function listen(padding){
+  const r=current, url=source||r.audio;
+  if(!url){$("source").click();return}
+  const offset=source?0:r.offset;
+  player.pause();player.hidden=false;
+  function start(){
+    const t=Math.max(0,r.start-padding-offset);
+    player.style.height=player.videoWidth?"auto":"56px";
+    if(t>=player.duration||r.end-offset>player.duration+.1){put("message","该片段超出时长，请检查音轨版本。");return}
+    player.currentTime=t;stop=r.end+padding-offset;player.playbackRate=Number($("rate").value);
+    player.play().catch(()=>put("message","无法播放，请检查文件或用浏览器支持的音轨。"))
+  }
+  if(player.getAttribute("src")!==url||!player.readyState){
+    player.onloadedmetadata=()=>{player.onloadedmetadata=null;start()};player.src=url
+  }else start()
+}
+player.ontimeupdate=()=>{if(player.currentTime>=stop){player.pause();stop=Infinity}};
+player.onerror=()=>put("message","无法读取媒体。请保留 audio 文件夹或选择同版原片。");
+$("rate").onchange=()=>player.playbackRate=Number($("rate").value);
+$("play").onclick=()=>listen(report.context);$("solo").onclick=()=>listen(0);
+$("prev").onclick=()=>show(rows[rows.indexOf(current)-1]);
+$("next").onclick=()=>show(rows[rows.indexOf(current)+1]);
+$("filter").oninput=$("scope").onchange=update;
+$("open").onclick=()=>$("source").click();
+$("source").onchange=()=>{
+  const file=$("source").files[0];if(!file)return;
+  if(source)URL.revokeObjectURL(source);source=URL.createObjectURL(file);show(current)
+};
+function edit(){
+  dirty=true;notes.set(current.line,{line:current.line,status:$("status").value,note:$("note").value})
+}
+$("status").onchange=()=>{edit();update()};$("note").oninput=edit;
+$("save").onclick=()=>{
+  const data={ass_sha256:report.ass_sha256,records:all.filter(r=>notes.has(r.line)).map(r=>({
+    ...notes.get(r.line),start:r.start,end:r.end,id:r.id,text:r.text
+  }))};
+  const a=document.createElement("a");a.download="GBTV-"+report.ass_sha256.slice(0,10)+".json";
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);dirty=false
+};
+$("load").onclick=()=>$("import").click();
+$("import").onchange=async()=>{
+  const file=$("import").files[0];if(!file)return;
+  try{
+    const data=JSON.parse(await file.text());
+    if(data.ass_sha256!==report.ass_sha256||!Array.isArray(data.records)||
+       data.records.some(x=>!all.some(r=>r.line===x.line)||!["待核","已核","需修改"].includes(x.status)||typeof x.note!=="string"))throw Error();
+    if(dirty&&!confirm("导入将覆盖本页尚未导出的记录，继续吗？"))return;
+    notes.clear();for(const x of data.records)notes.set(x.line,x);
+    dirty=false;update()
+  }catch{alert("记录与当前 ASS 或待核条目不符，请检查版本。")}
+  finally{$("import").value=""}
+};
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=""}};
+update();
+</script>
+</html>

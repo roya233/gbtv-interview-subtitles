@@ -1,0 +1,10 @@
+{
+  "episode": "demo",
+  "aliases": [
+    {"start":2.7, "end":4.5, "heard":"ニア", "candidate":"ニーア", "reason":"按本期人物表核对角色名和长音，仍需回听"}
+  ],
+  "boundaries": [
+    {"id":"U0001", "kind":"cut", "side":"start", "time":0.35, "speech":[0.42,2.68]},
+    {"id":"U0004", "kind":"caption", "side":"end", "time":8.30, "speech":[5.21,8.43], "same_content":true}
+  ]
+}

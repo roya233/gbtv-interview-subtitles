@@ -9,6 +9,19 @@
 
 **[安装环境、下载模型与命令示例](references/tools.md)** ・ [工具清单](#工具清单) ・ [脚本](scripts)
 
+## 术语库与字幕模板
+
+下载 ZIP 并解压，双击 [术语检索.html](glossary/成品/术语检索.html) 即可离线查询。也可直接[下载单页文件](https://raw.githubusercontent.com/roya233/gbtv-interview-subtitles/main/glossary/成品/术语检索.html)并保存为 HTML 后打开。网页能从日文稿提取本期词典，支持反查译名、异译、所属角色及来源。
+
+| 资源 | 用法 |
+| --- | --- |
+| [BLHXFY 扩展术语库](glossary/README.md) | 6,318 条日中记录，覆盖 6,091 个日文词形，另有 2,530 条中文技能索引。 |
+| [通用提示词典](glossary/成品/gbf_terms_expanded.json) · [单期例外](glossary/成品/episode_overrides.json) | 756 条通用提示，保留原 105 条译法。新增候选尚未逐条人工核对。指定期号后才采用对应例外。 |
+| [GBTV 空白 ASS](assets/gbtv.ass) · [配对示例](examples/joins.json) | 1920 × 1080，思源黑体 CN，12 种样式。两人快速接话可在同一行切换描边色。 |
+| [人工稿保护、终检和回听](references/review.md) | 对比人工稿与候选稿，核对 ASS、SRT，生成本地待核页，回听原片并导出校对记录。 |
+
+术语库中的 BLHXFY 汉化数据由 [BLHXFY-Group / BLHXFY 及贡献者](https://github.com/BLHXFY-Group/BLHXFY/tree/58261799552db40ad5e299214bd9b73166daee89/data)提供。提取、筛选、合并和标注后的相关数据沿用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)。[来源、修改方法及重建说明](glossary/README.md)随数据保留。
+
 ## 怎样使用
 
 在字幕项目根目录运行以下命令，或把 ZIP 解压后的文件夹改名为 `gbtv-interview-subtitles`，放入项目的 `.agents/skills/` 目录。确保 [SKILL.md](SKILL.md) 位于该文件夹的第一层。
@@ -33,7 +46,20 @@ git clone https://github.com/roya233/gbtv-interview-subtitles.git .agents/skills
 - **只有视频**。用 `prepare` 提取音频，`asr` 生成日文转录、词级时间与语音活动区间。再让 AI 助手结合上下文初译，或自行填写译文。脚本不会自动把日文翻成中文。
 - **已有人工 ASS**。可以用 `clip` 直接截取试听或带字幕预览，用 `asr` 复查一段。请保留原稿，`draft --template` 只借用样式和画布设置。
 
-下载后先看[工具安装与实操](references/tools.md)。原片、字体、术语表、模型权重和 ChickenRice 整合包需另备。按需运行各个步骤，未能听辨、定位或渲染的部分应在交付时说明。
+下载后先看[工具安装与实操](references/tools.md)。原片、字体、模型权重和 ChickenRice 整合包按需另备。交付时请说明未能听辨、定位或渲染的部分。
+
+### 用示例试跑
+
+在仓库根目录执行。示例对白和时间均为演示编写，只借用样式名。无需原片或模型即可生成初稿和回听清单。
+
+```sh
+python -m pip install "pysubs2>=1.8,<2"
+python scripts/gbtv.py terms examples/cues.json -o work/terms
+python scripts/gbtv.py draft examples/cues.json --template assets/gbtv.ass --join examples/joins.json -o work/demo
+python scripts/gbtv.py audit work/demo/draft.ass --srt work/demo/draft.srt --review work/demo/review.json -o work/check
+```
+
+打开 `work/demo/draft.ass` 查看同条分色，打开 `work/check/index.html` 查看问题和记录区。实际校对时可在页面选择本地原片。每次运行请指定新输出目录。
 
 ## 工具清单
 

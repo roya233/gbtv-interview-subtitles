@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GBTV 访谈术语库 · 日中检索</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f3;color:#172d37;font:15px/1.65 "Microsoft YaHei",system-ui,sans-serif}
+main,header>div{max-width:1190px;margin:auto;padding:0 32px}header{padding:26px 0 28px;background:#10343f;color:white;border-bottom:4px solid #68cdb1}
+.eyebrow{font:600 12px/2 monospace;letter-spacing:.14em;color:#92e4cc}h1{margin:3px 0;font-size:30px;letter-spacing:.04em}header p{color:#d6e7e6;margin:4px 0 0}
+.bar,nav,.quick,.head,.layout{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.layout,.head{justify-content:space-between}
+.bar{margin:22px 0 12px}input,select,button,textarea{font:inherit;color:inherit;border:1px solid #cedbd8;background:white;border-radius:7px;padding:9px 13px}
+input{min-width:180px;flex:1;font-size:17px}select{max-width:240px}button,summary{cursor:pointer}button:hover{border-color:#008168;color:#006951}button.sel,.solid{background:#0c6b5e;border-color:#0c6b5e;color:white}.solid:hover{color:#fff;background:#124d49}
+.quick button{padding:1px 8px;background:none;border:0;text-decoration:underline;text-underline-offset:4px;color:#22675e}.quick,.sub,.head,footer,small{color:#566d72;font-size:13px}
+nav{gap:7px;margin:18px 0 14px}nav button,.head button{padding:5px 12px;font-size:14px}.list{margin:10px 0 15px;border:1px solid #dce4e1;border-radius:10px;overflow:hidden;background:white}
+.row{border-bottom:1px solid #e5ebe8;padding:14px 20px}.row:last-child{border:0}.cols{display:grid;grid-template-columns:1fr 1.1fr 1.35fr;gap:16px;overflow-wrap:anywhere}.jp{font-size:17px;font-weight:600}.cn{font-weight:700;font-size:18px;color:#09685b}
+.pill{display:inline-block;background:#edf5f2;color:#18665b;font-size:12px;padding:1px 7px;border-radius:5px;margin-right:6px}.warn{background:#fff2d9;color:#885213}.source{font-size:13px;color:#48626b;margin-top:5px;overflow-wrap:anywhere}
+summary,a{color:#126759}.source summary{width:fit-content}.source a{display:block}.source div{padding:3px 10px;border-left:2px solid #b3d6cf;margin-top:5px}
+#panel{background:#e5f1ec;padding:15px;border-radius:10px;margin:14px 0}textarea{width:100%;resize:vertical;display:block;margin:10px 0}footer{border-top:1px solid #d7e1de;margin:28px 0;padding:15px 0}a{overflow-wrap:anywhere}button:disabled{opacity:.5}button:focus-visible,input:focus,textarea:focus{outline:2px solid #26987f}
+@media(max-width:720px){main,header>div{padding:0 15px}.cols{grid-template-columns:1fr;gap:4px}.row{padding:13px}h1{font-size:23px}.bar input{flex-basis:100%}.quick{gap:4px}.head{gap:5px}.layout{gap:5px}nav{gap:5px}nav button{padding:5px 9px}}
+</style>
+<header><div><div class="eyebrow">GBTV　/　BLHXFY　 ·　JA → ZH</div><h1>声优访谈术语库</h1><p id="stats"></p></div></header>
+<main>
+<div class="bar"><input type="search" id="search" placeholder="输入日文、中文、异译、英文名或角色名" aria-label="搜索术语"><select id="category" aria-label="分类"><option value="">全部分类</option></select><button id="reset">重置</button></div>
+<div class="quick">试试<button>ロベリア</button><button>尼娅</button><button>アウギュステ</button><button>十天众</button><button>十贤者</button><button>アーカルム</button></div>
+<details id="panel"><summary>从本期日文字幕提取提示词典</summary>
+<div class="sub">粘贴日文或选择 UTF-8 文本、LRC、SRT 或 cues.json。仅在本机处理，长词优先，匹配结果用于翻译提示。短词和谐音请结合原声复核。</div>
+<textarea rows="3" id="text" placeholder="例如　ロベリアとニーア、アウギュステ列島"></textarea>
+<div class="layout"><input id="file" aria-label="导入日文" type="file" accept=".txt,.lrc,.srt,.json"><select id="ep" aria-label="选择单期词表"><option value="">通用译名</option><option value="393">第 393 回</option><option value="394">第 394 回</option></select><button id="scan" class="solid">提取本期术语</button></div>
+<div id="report" class="sub" role="status"></div></details>
+<nav id="tabs"></nav>
+<div class="head"><span id="count" aria-live="polite"></span><button id="export">导出当前结果 TSV</button></div>
+<div class="list" id="rows"></div><div class="layout"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div>
+<footer>原词库优先，异译按语境核对。剧情署名统计包含未译行，不代表人工认可次数。中文技能索引仅供按角色反查。<br>
+来源为 GBTV 原词库、单期记录及 <a id="repo" target="_blank" rel="noopener">BLHXFY-Group / BLHXFY</a> 贡献者的汉化数据。提取、整理与分类后的 BLHXFY 数据沿用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>。出处编号按 CSV 记录计，含表头。</footer>
+</main>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+const $=id=>document.getElementById(id), {meta:m,entries:all}=JSON.parse($('data').textContent), stats=m.stats;
+const root=m.source+'/blob/'+m.commit+'/data/';
+$('repo').href=m.source+'/tree/'+m.commit;$('repo').textContent+=' · '+m.commit.slice(0,9);
+$('stats').textContent=stats['不同日文词形'].toLocaleString()+' 个日文词形　 /　'+stats['提示词典']+' 条通用提示　 /　'+stats['中文技能索引'].toLocaleString()+' 条中文技能索引';
+function el(tag,text,parent,cls=''){let node=document.createElement(tag);node.textContent=text;node.className=cls;parent.append(node);return node}
+const norm=s=>s.normalize('NFKC').toLowerCase().trim(), unique=a=>[...new Set(a.filter(Boolean))];
+const variants=r=>unique([...r.variants,...(r.other||[]),r.local_alias]), ep=r=>Object.entries(r.episode||{}).map(([k,v])=>'第'+k+'回 '+v).join(' · ');
+const hint=r=>['原词库','项目补充','人物候选','专名候选'].includes(r.tier);
+const labels=r=>[r.ja,r.zh,...variants(r),...(r.also||[]),...r.en,...Object.values(r.episode||{}),r.ctx,r.npc_id,r.kind,r.cat].filter(Boolean).map(norm);
+const idx=new Map(all.map(r=>[r,labels(r)]));
+let mode='全部',page=0,results=[],hits=[],size=22,episode='';
+const shown=r=>mode==='本期'?(r.episode?.[episode]||r.zh):r.zh;
+const modes={'全部':()=>true,'提示词典':hint,'人物与声优':r=>/人物称呼|剧情署名|声优|^角色$|剧情角色/.test(r.cat),'世界与地点':r=>/剧情地点|剧情专名|空域|世界|地点|种族|组织|星晶兽/.test(r.cat),'技能与战斗':r=>/技能|奥义|被动|战斗|首领|魔物/.test(r.cat),'异译与单期':r=>variants(r).length||r.episode,'章节标题':r=>r.tier==='章节'};
+for(let [cat,num] of Object.entries(m.categories).sort((a,b)=>b[1]-a[1]))$('category').add(new Option(cat+' ('+num+')',cat));
+for(const name in modes){el('button',name,$('tabs')).onclick=()=>{mode=name;$('category').value='';filter()}}
+function filter(){
+ let q=norm($('search').value),keys=q.split(/\s+/),c=$('category').value;
+ let base=mode==='本期'?hits:all;
+ results=base.filter(r=>(!c||r.cat===c)&&(mode==='本期'||modes[mode](r))&&(!q||keys.every(k=>idx.get(r).some(v=>v.includes(k)))));
+ if(q) {let rank=r=>[r.ja,r.zh,...variants(r)].some(t=>norm(t)===q)?0:idx.get(r).includes(q)?1:2;results.sort((a,b)=>rank(a)-rank(b))}
+ if(mode==='提示词典'){let seen=new Set();results=results.filter(r=>!seen.has(r.ja)&&seen.add(r.ja))}
+ page=0;render()
+}
+function render(){
+ let total=Math.max(1,Math.ceil(results.length/size));
+ for(let b of $('tabs').children)b.className=b.textContent===mode?'sel':'';
+ $('count').textContent=mode+'　·　'+results.length.toLocaleString()+' 条';$('page').textContent=(page+1)+' / '+total;
+ $('prev').disabled=!page;$('next').disabled=page+1>=total;$('export').disabled=!results.length;
+ $('rows').replaceChildren();
+ if(!results.length)el('div','未找到对应条目。可以换用简称、日文原名或清除分类筛选。',$('rows'),'row');
+ for(let r of results.slice(page*size,(page+1)*size)){
+  let item=el('div','',$('rows'),'row'), grid=el('div','',item,'cols');
+  let left=el('div','',grid),middle=el('div','',grid),right=el('div','',grid);
+  el('div',r.ja||r.owner||'中文索引',left,'jp');
+  el('div',r.en.join(' / ')||(r.owner?'仅有中文名':'') ,left,'sub');
+  el('div',shown(r),middle,'cn');
+  if(variants(r).length)el('div','另见　'+variants(r).join('、'),middle,'sub');
+  if(r.episode)el('div',ep(r),middle,'sub');
+  el('span',r.cat,right,'pill');el('span',r.tier,right,'pill '+(variants(r).length||r.episode?'warn':''));
+  el('div',[r.ctx,r.lines?'署名 '+r.lines+' 次 · '+r.files+' 份剧情':null,r.kind&&r.kind!==r.cat?r.kind:null].filter(Boolean).join(' · '),right,'sub');
+  const det=el('details','',item,'source');el('summary','查看出处与用法',det);
+  if(r.tier==='原词库')el('div','GBTV 原词库 · '+r.status,det);
+  if(r.tier==='项目补充')el('div','按项目种族译法或原有专名整理，供访谈参考。',det);
+  if(r.local_alias)el('div','本地角色目录另用 '+r.local_alias+'，请结合本期约定。',det);
+  if(r.episode)el('div','见相应期数《本期人物与术语》。单期用词不覆盖通用译名。',det);
+  if(r.url&&r.url.startsWith('https://')){let link=el('a','原库资料链接',det);link.href=r.url;link.target='_blank';link.rel='noopener'}
+  for(let e of r.evidence?.length?r.evidence:[{refs:r.refs}]){
+   if(!e.refs.length)continue;
+   let box=el('div',e.zh?e.source+' · '+e.zh+' × '+e.count:'角色 ID '+r.npc_id,det);
+   for(let ref of e.refs){let k=ref.lastIndexOf(':'),file=ref.slice(0,k),link=el('a',file+' · 记录 '+ref.slice(k+1),box);
+    link.href=root+file.split('/').map(encodeURIComponent).join('/');link.target='_blank';link.rel='noopener'}
+  }
+ }
+}
+function clear(){mode='全部';$('category').value='';$('search').value='';filter()}
+$('search').oninput=$('category').onchange=filter;$('reset').onclick=clear;
+document.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>{clear();$('search').value=b.textContent;filter()});
+for(let dir of ['prev','next'])$(dir).onclick=()=>{page+=dir==='next'?1:-1;render();$('tabs').scrollIntoView()};
+function save(name,str){const b=new Blob([str],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$('export').onclick=()=>{let data=[['日文','中文','分类','适用范围','上下文','异译','单期','来源'],...results.map(r=>[r.ja,shown(r),r.cat,r.tier,r.ctx,variants(r).join(' / '),ep(r),r.refs.join(' | ')])];save('GBTV_'+mode+'.tsv','\ufeff'+data.map(row=>row.map(s=>s.replace(/[\t\r\n]/g,' ').replace(/^[=+@-]/,"'$&")).join('\t')).join('\r\n'))};
+$('file').onchange=async()=>{let f=$('file').files[0];if(!f)return;$('text').value='';try{let t=await f.text();if(f.name.toLowerCase().endsWith('.json'))t=JSON.parse(t).map(x=>x.ja||x.japanese||'').join('\n');$('text').value=t;$('report').textContent='已读取 '+f.name}catch{$('report').textContent='请检查文件编码或 cues.json 格式。'}};
+$('scan').onclick=()=>{
+ let p=$('ep').value,lookup=new Map(),text=norm($('text').value);
+ for(let r of all){if(hint(r)||r.episode?.[p]){let k=norm(r.ja);if(!lookup.has(k))lookup.set(k,r)}}
+ let pat=new RegExp([...lookup.keys()].sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'gu');
+ const kana=c=>/[ァ-ヺー]/u.test(c||'');
+ const matched=Array.from(text.matchAll(pat)).filter(m=>{
+   let k=m[0],i=m.index;
+   return !(kana(k[0])&&kana(text[i-1])||kana(k.at(-1))&&kana(text[i+k.length]));
+ });
+ hits=unique(matched.map(m=>m[0])).map(k=>lookup.get(k));
+ $('report').replaceChildren();$('report').append('命中 '+hits.length+' 个日文词形。已跳过嵌在连续片假名中的片段，可能漏掉复合词。 ');
+ if(hits.length) {const dict=Object.fromEntries(hits.map(r=>[r.ja,r.episode?.[p]||r.zh]));el('button','保存本期 JSON',$('report')).onclick=()=>save('GBTV_'+(p||'本期')+'.json',JSON.stringify(dict,null,2))}
+ episode=p;mode='本期';$('category').value='';$('search').value='';filter()
+};
+filter();
+</script></html>

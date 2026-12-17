@@ -1,0 +1,25 @@
+[Script Info]
+Title: GBTV
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,思源黑体 CN,70,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,4,1,2,9,9,0,1
+Style: 小野友树,思源黑体 CN,70,&H00FFFFFF,&H00C19312,&H003E6A8D,&H00000000,0,0,0,0,100,100,0,0,1,4,1,2,9,9,0,1
+Style: 加藤英美里,思源黑体 CN,70,&H00FFFFFF,&H000000FF,&H002A6C3B,&H00000000,0,0,0,0,100,100,0,0,1,4,1,2,9,9,0,1
+Style: 旁白,思源黑体 CN,70,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,4,1,2,9,9,0,1
+Style: 野岛健儿,思源黑体 CN,70,&H00FFFFFF,&H000000FF,&H00B8A40F,&H00000000,0,0,0,0,100,100,0,0,1,4,1,2,9,9,0,1
+Style: 东山奈央,思源黑体 CN,70,&H00FFFFFF,&H000000FF,&H00AD8440,&H00000000,0,0,0,0,100,100,0,0,1,4,1,2,9,9,0,1
+Style: 小松未可子,思源黑体 CN,70,&H00FFFFFF,&H000000FF,&H00681654,&H00000000,0,0,0,0,100,100,0,0,1,4,1,2,9,9,0,1
+Style: 下屋则子,思源黑体 CN,70,&H00FFFFFF,&H000000FF,&H00A96B8A,&H00000000,0,0,0,0,100,100,0,0,1,4,1,2,9,9,0,1
+Style: 七濑彩夏,思源黑体 CN,70,&H00FFFFFF,&H000000FF,&H00369892,&H00000000,0,0,0,0,100,100,0,0,1,4,1,2,9,9,0,1
+Style: 露莉亚,思源黑体 CN,70,&H00FFFFFF,&H000000FF,&H00AD8440,&H00000000,0,0,0,0,100,100,0,0,1,4,1,2,9,9,0,1
+Style: 注释,思源黑体 CN,70,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,4,1,8,9,9,0,1
+Style: Default - 注释,思源黑体 CN,70,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,4,1,8,9,9,5,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text

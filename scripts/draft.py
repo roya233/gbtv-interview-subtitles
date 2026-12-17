@@ -1,5 +1,6 @@
 """Generate a fresh, reviewable subtitle draft. Never patch existing ASS events."""
 import copy
+import hashlib
 import math
 import re
 import unicodedata
@@ -105,7 +106,36 @@ def proposals(rows, asr_dir, apply):
 
 def plain(text):
     # Cue input is plain text. Do not execute ASS override codes from transcripts.
-    return text.strip().translate(str.maketrans({"\\": "＼", "{": "｛", "}": "｝"})).replace("\n", r"\N")
+    text = "\n".join(text.strip().splitlines())
+    return text.translate(str.maketrans({"\\": "＼", "{": "｛", "}": "｝"})).replace("\n", r"\N")
+
+
+def display_groups(rows, report, joins):
+    """Only group explicit adjacent pairs. Preserve both source ids and both speech times."""
+    positions = {r["id"]: i for i, r in enumerate(rows)}
+    if not isinstance(joins, list):
+        raise ValueError("配对表应为编号对的列表")
+    used, first = set(), set()
+    for pair in joins:
+        if not isinstance(pair, list) or len(pair) != 2 or not all(isinstance(n, str) for n in pair):
+            raise ValueError("每组只填两个编号")
+        left, right = pair
+        i = positions.get(left)
+        if i is None or positions.get(right) != i + 1 or used.intersection(pair):
+            raise ValueError(f"{pair} 必须为未配对的相邻回合，按原顺序填写")
+        if (rows[i]["end"] > rows[i+1]["start"] or
+                report[i]["output_cs"][1] > report[i+1]["output_cs"][0]):
+            raise ValueError(f"{pair} 有重叠，请保留独立字幕")
+        if any(not r.get("speaker", "").strip() or not r["zh"].strip() or
+               len(r["zh"].strip().splitlines()) != 1 for r in rows[i:i+2]):
+            raise ValueError(f"{pair} 先确认两人的姓名及单行翻译")
+        first.add(i)
+        used.update(pair)
+    i = 0
+    while i < len(rows):
+        stop = i + (2 if i in first else 1)
+        yield rows[i:stop], report[i:stop]
+        i = stop
 
 
 def build(a):
@@ -125,7 +155,8 @@ def build(a):
         ass.styles.update(src.styles)
     colors = [(25, 93, 160), (157, 49, 83), (12, 112, 87), (112, 65, 158), (147, 77, 16)]
     index = 0
-    for r, event in zip(rows, report):
+    def speaker(r, event):
+        nonlocal index
         name = r.get("speaker", "").strip() or "Default"
         if re.search(r"[,{}\r\n\\]", name):
             raise ValueError(f"{r['id']} 人物名包含 ASS 特殊符号")
@@ -135,18 +166,37 @@ def build(a):
             ass.styles[name] = style
             index += 1
             event["flags"].append("使用临时人物样式")
-        start, end = [x*10 for x in event["output_cs"]]
-        if not (r["zh"].strip() or r["ja"].strip()):
-            raise ValueError(f"{r['id']} 日文和中文均为空")
-        line = sub.SSAEvent(start=start, end=end, style=name, effect=r["id"],
-                            text=plain(r["zh"] if r["zh"].strip() else r["ja"]))
-        if r["ja"].strip():
-            ass.append(sub.SSAEvent(start=start, end=end, type="Comment",
-                                    effect=r["id"], text=plain(r["ja"])))
+        return name
+
+    joins = load(a.join) if a.join else []
+    for group, events in display_groups(rows, report, joins):
+        names = [speaker(r, event) for r, event in zip(group, events)]
+        display_id = "+".join(r["id"] for r in group)
+        start, end = events[0]["output_cs"][0], events[-1]["output_cs"][1]
+        texts = []
+        for r, event in zip(group, events):
+            event.update(display_id=display_id, display_cs=[start, end])
+            if not (r["zh"].strip() or r["ja"].strip()):
+                raise ValueError(f"{r['id']} 日文和中文均为空")
+            texts.append(plain(r["zh"] if r["zh"].strip() else r["ja"]))
+            if r["ja"].strip():
+                x, y = event["output_cs"]
+                ass.append(sub.SSAEvent(start=x*10, end=y*10, type="Comment",
+                                        effect=r["id"], text=plain(r["ja"])))
+        text = " ".join(texts)
+        if len(group) == 2:
+            if names[0] != names[1]:
+                text = "- " + texts[0] + r" {\r" + names[1] + "}- " + texts[1]
+            events[0]["flags"].append("检查配对后是否提前露字或遮挡画面")
+        line = sub.SSAEvent(start=start*10, end=end*10, style=names[0], effect=display_id, text=text)
         ass.append(line)
-        srt.append(copy.copy(line))
+        srt.append(sub.SSAEvent(start=line.start, end=line.end, text=re.sub(r"\{[^}]*\}", "", text)))
     stem = "draft" if all(r["zh"].strip() for r in rows) else "needs-translation"
-    ass.save(str(a.out / (stem+".ass")), encoding="utf-8-sig")
+    path = a.out / (stem+".ass")
+    ass.save(str(path), encoding="utf-8-sig")
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    for item in report:
+        item["ass_sha256"] = digest
     srt.save(str(a.out / (stem+".srt")), encoding="utf-8-sig")
     dump(a.out / "review.json", report)
-    print(stem, len(report), "条。仅为初稿，仍需对照原片进行一部分人工校对，并微调时轴。")
+    print(stem, len(report), "个回合，", len(srt), "条字幕。仅为初稿，仍需对照原片进行一部分人工校对，并微调时轴。")

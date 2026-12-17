@@ -8,6 +8,14 @@ __pycache__/
 *.mp4
 *.wav
 *.ass
+!/assets/gbtv.ass
 *.srt
 *.lrc
 *cookies*.txt
+*.m4a
+*.mp3
+*.flac
+*.mkv
+*.webm
+.env
+*.sqlite
