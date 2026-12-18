@@ -123,14 +123,16 @@ class Release(unittest.TestCase):
 
     def test_glossary_and_episode_isolation(self):
         source = self.write("jp.txt", "シェロカルテ、ロベリア、アウギュステ列島、スタンプ")
-        usual = load(self.cli("terms", source)/"terms.json")
-        ep = load(self.cli("terms", source, "--episode", "394", out="ep")/"terms.json")
-        self.assertEqual(usual["シェロカルテ"], "榭洛科特")
-        self.assertEqual(ep["シェロカルテ"], "谢落科特")
-        self.assertEqual(ep["ロベリア"], "洛贝利亚")
-        self.assertEqual(ep["アウギュステ列島"], "奥古斯提列岛")
-        self.assertNotIn("アウギュステ", ep)
-        self.assertNotIn("スタン", ep)
+        for mode, args in (("default", ()), ("base", ("--glossary", "base"))):
+            with self.subTest(mode=mode):
+                usual = load(self.cli("terms", source, *args, out=mode)/"terms.json")
+                ep = load(self.cli("terms", source, *args, "--episode", "394", out=mode+"394")/"terms.json")
+                self.assertEqual(usual["シェロカルテ"], "榭洛科特")
+                self.assertEqual(ep["シェロカルテ"], "谢落科特")
+                self.assertEqual(ep["ロベリア"], "洛贝利亚")
+                self.assertEqual(ep["アウギュステ列島"], "奥古斯提列岛")
+                self.assertNotIn("アウギュステ", ep)
+                self.assertNotIn("スタン", ep)
         root = ROOT/"glossary"
         all_terms = load(root/"成品/gbf_terms_expanded.json")
         for row in load(root/"seed.json"):
@@ -138,7 +140,7 @@ class Release(unittest.TestCase):
 
     def test_world_and_merged_glossaries(self):
         source = self.write("show.lrc", "[00:02.40]小野友樹、六竜、シェロカルテ、グラフェス、アーカルムの転生")
-        base = self.cli("terms", source, out="base")
+        base = self.cli("terms", source, "--glossary", "base", out="base")
         world = self.cli("terms", source, "--glossary", "world", out="world")
         both = self.cli("terms", source, "--glossary", "merged", "--episode", "394", out="both")
         self.assertNotIn("六竜", load(base/"terms.json"))
@@ -151,6 +153,17 @@ class Release(unittest.TestCase):
         self.assertEqual(report["hints"], load(both/"terms.json"))
         self.assertEqual(report["matches"][-1]["start"], "00:02.40")
         self.assertEqual([x["kind"] for x in report["matches"][-2:]], ["语境待核","别名待核"])
+
+    def test_terms_default_is_merged(self):
+        source = self.write("show.txt", "小野友樹、十賢者、アーカルム、六竜、グラフェス")
+        default = self.cli("terms", source)
+        merged = self.cli("terms", source, "--glossary", "merged", out="merged")
+        for name in ("terms.json", "counts.json", "term_review.json"):
+            self.assertEqual(load(default/name), load(merged/name))
+        self.assertEqual(load(default/"terms.json"),
+                         {"小野友樹":"小野友树", "十賢者":"十贤者", "アーカルム":"阿卡姆", "六竜":"六龙"})
+        last = load(default/"term_review.json")["matches"][-1]
+        self.assertEqual((last["word"], last["kind"]), ("グラフェス", "语境待核"))
 
     def test_review_only_suggestions(self):
         args = ["suggest", EX/"asr.json", EX/"rules.json", "--episode"]

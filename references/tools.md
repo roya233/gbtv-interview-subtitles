@@ -113,7 +113,7 @@ python scripts/gbtv.py speakers work/audio/audio.wav --anchors work/anchors.json
 
 ## 4. 翻译、校时和导出
 
-保留 2A 或 2B 的原始结果，把选定的 `cues.json` 复制为 `work/edit.json`。使用 `python scripts/gbtv.py terms work/edit.json --glossary merged -o work/terms` 提取本期词典。用法见[术语与回听工具](review.md)。如果使用 AI 助手，可以直接给它这个任务。
+保留 2A 或 2B 的原始结果，把选定的 `cues.json` 复制为 `work/edit.json`。运行 `python scripts/gbtv.py terms work/edit.json -o work/terms`，默认从通用词库和专名库提取本期提示。用法见[术语与回听工具](review.md)。如果使用 AI 助手，可以直接给它这个任务。
 
 > 使用 gbtv-interview-subtitles。结合本期术语、姓名条、前后回合和说话人候选，逐条检查 work/edit.json。将日文初译为自然中文，已有中文时做初校，写入 zh。保留原始 id、ja、时间和 words。只在说话人有充分依据时填写 speaker。把不确定的音、指代、笑点和时轴另列待核，保留输入副本。
 

@@ -59,12 +59,12 @@ git clone https://github.com/roya233/gbtv-interview-subtitles.git .agents/skills
 
 ```sh
 python -m pip install "pysubs2>=1.8,<2"
-python scripts/gbtv.py terms examples/cues.json --glossary merged -o work/terms
+python scripts/gbtv.py terms examples/cues.json -o work/terms
 python scripts/gbtv.py draft examples/cues.json --template assets/gbtv.ass --join examples/joins.json -o work/demo
 python scripts/gbtv.py audit work/demo/draft.ass --srt work/demo/draft.srt --review work/demo/review.json -o work/check
 ```
 
-查看 `work/terms/terms.json` 获取本期初译提示，在 `work/terms/term_review.json` 核对原句和别名。合并提词用 `--glossary merged`，只查专题用 `--glossary world`，省略该参数沿用原通用词库。
+`terms` 默认同时查通用词库和世界观与游戏专名库，等同于 `--glossary merged`。在 `work/terms/terms.json` 查看初译提示，在 `work/terms/term_review.json` 核对原句、别名和歧义词。核对记录可能含原片台词，请留在本地。旧项目只查通用词库时加 `--glossary base`，只查专题时加 `--glossary world`。
 
 打开 `work/demo/draft.ass` 查看同条分色，打开 `work/check/index.html` 查看问题和记录区。实际校对时可在页面选择本地原片。每次运行请指定新输出目录。
 

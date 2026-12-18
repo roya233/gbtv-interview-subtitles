@@ -18,7 +18,8 @@ description: 为《碧蓝幻想》GBTV 日语声优访谈制作中文 ASS 待复
 需要实际处理文件时，先读[工具安装与命令示例](references/tools.md)。从本技能所在目录调用 `scripts/gbtv.py`，路径按实际安装位置解析。输出用新的项目子目录，原片和人工稿保持不动。
 
 - 已有同源日文 LRC 和中文 SRT 时用 `pairs`。只有视频时用 `prepare` 和 `asr`。复制生成的 `cues.json` 后再编辑，保留原始编号，逐段结合语境填写或复核 `zh`。缺译文的文件保留待翻译标识。
-- 初译和初校前用 `terms` 加 `--glossary merged` 提取本期提示，期号已知才传 `--episode`。先读 `terms.json`，再查 `term_review.json` 的语境词与别名。遵循人工确认、本期约定、通用提示的优先顺序。按需查[世界观与游戏专名](glossary/world/README.md)、[综合术语库](glossary/README.md)和具体出处，勿整库替换。
+- 初译和初校前用 `terms` 提取本期提示，默认合并通用词库和[世界观与游戏专名](glossary/world/README.md)（`--glossary merged`）。期号已知才传 `--episode`。先读 `terms.json`，再对照 `term_review.json` 中的原句核对歧义词与别名。核对记录请留在本地。旧项目若指定只查通用词库，用 `--glossary base`，此时不生成核对记录。
+- 人工确认的译法优先，其次是本期约定和通用提示。按需查[综合术语库](glossary/README.md)及具体出处，勿整库替换。
 - 按需运行 `ocr` 和 `speakers`。核对字幕与语音的实际时间范围，不能在两份独立转录间只按相同编号合并。证据充分才填 `speaker`，区分聚类编号、候选和已确认身份。
 - 新稿用 `draft` 输出，未指定模板时可用[空白 ASS](assets/gbtv.ass)。只有逐处确认的相邻短句才用 `--join`。先看 `review.json` 再决定是否采用校时建议。
 - 已有人工 ASS 不经过重建，按保护范围局部修改副本。按[校对工具说明](references/review.md)用 `guard` 检查受保护字段，用 `audit` 生成待核页。遇到保护冲突先保留两份文件并查明差异。用 `clip` 回看分色和遮挡。

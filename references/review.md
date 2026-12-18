@@ -7,20 +7,21 @@
 ## 1. 按期提取术语
 
 ```sh
-python scripts/gbtv.py terms "访谈.ja.lrc" -o work/general
+python scripts/gbtv.py terms "访谈.ja.lrc" -o work/terms
+python scripts/gbtv.py terms work/edit.json --episode 394 -o work/ep394
+python scripts/gbtv.py terms "访谈.ja.lrc" --glossary base -o work/general
 python scripts/gbtv.py terms "访谈.ja.lrc" --glossary world -o work/world
-python scripts/gbtv.py terms work/edit.json --glossary merged --episode 394 -o work/ep394
 ```
 
 `terms.json` 供初译参考，`counts.json` 列出命中次数。提供 UTF-8 日文 TXT、LRC、SRT 或含 `ja` 的字幕 JSON。输入真实期号，通用用法可省略期号。例子中「シェロカルテ」在通用提示中为「榭洛科特」，在第 393、394 回为「谢落科特」。单期译法不回写通用提示。
 
 | 选项 | 检索范围 |
 | --- | --- |
-| `--glossary base`（默认） | 756 条通用译名，沿用原有提词方式。 |
+| `--glossary merged`（默认） | 同时检索两套词库。静态合并词典有 976 项。提词时将其中 17 个易歧义的旧提示列入语境核对。 |
+| `--glossary base` | 只查 756 条通用译名。需要沿用旧版提词结果和输出格式时选此项。 |
 | `--glossary world` | [世界观与游戏专名](../glossary/world/README.md)的 734 个词形。395 条可用于初译提示，339 条需另核语境。 |
-| `--glossary merged` | 同时检索两套词库。静态合并词典有 976 项，实际提词时，17 个易歧义的旧提示按专题约定列入语境核对。 |
 
-后两种模式会额外生成 `term_review.json`，保留命中的原句、编号或时间点，区分提示、别名和语境词。比如「六竜」可提示「六龙」，「グラフェス」要结合卡池或线下活动的语境核对。记录可能含原片台词，请留在本地。
+`merged` 和 `world` 会额外生成 `term_review.json`，保留命中的原句、编号或时间点，区分提示、别名和语境词。比如「六竜」可提示「六龙」，「グラフェス」要结合卡池或线下活动的语境核对。记录可能含原片台词，请留在本地。
 
 没命中时可打开[综合术语检索](../glossary/成品/术语检索.html)或[世界观与专名检索](../glossary/world/成品/世界观与专名检索.html)，查简称、异译和来源。角色名不能直接证明现场发言人身份。
 

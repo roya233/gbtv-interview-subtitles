@@ -51,11 +51,11 @@
 
 ## 命令行
 
-从字幕 Skill 根目录可直接运行下列命令。第一条只查本专题，第二条同时查通用词库。两条都会生成 `terms.json`、`counts.json` 和 `term_review.json`。核对记录包含命中的原句，请留在本地。
+从字幕 Skill 根目录可直接运行下列命令。第一条只查本专题，第二条使用默认的合并模式，同时检索通用词库和本专题，并应用第 394 回的约定。两条都会生成 `terms.json`、`counts.json` 和 `term_review.json`。核对记录包含命中的原句，请留在本地。
 
 ```sh
 python scripts/gbtv.py terms "访谈.ja.lrc" --glossary world -o work/world
-python scripts/gbtv.py terms "cues.json" --glossary merged --episode 394 -o work/merged
+python scripts/gbtv.py terms "cues.json" --episode 394 -o work/merged
 ```
 
 ### 单独使用专题目录

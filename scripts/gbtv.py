@@ -49,8 +49,8 @@ def main():
     p.add_argument("--ass", type=Path)
     command("pairs", evidence.pairs, "配对 ChickenRice 日文 LRC 和中文 SRT", "lrc", "srt")
     p = command("terms", terms, "从日文 TXT、LRC、SRT 或 cues.json 提取本期术语提示", "source")
-    p.add_argument("--glossary", choices=("base", "world", "merged"), default="base",
-                   help="base 通用词库（默认），world 世界观与专名，merged 合并提词")
+    p.add_argument("--glossary", choices=("merged", "base", "world"), default="merged",
+                   help="默认 %(default)s。merged 合并提词，base 仅通用词库，world 仅世界观与游戏专名")
     p.add_argument("--episode", help="仅在指定本期期号时采用该期例外")
     p = command("suggest", suggestions, "按本期时间窗列出误听和画面边界候选，不改字幕", "cues", "rules")
     p.add_argument("--episode", required=True)
